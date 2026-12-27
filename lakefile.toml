@@ -1,0 +1,12 @@
+name = "goldbach-18-blank-cycle"
+version = "1.0.0"
+defaultTargets = ["Verification"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "GoldbachBounce"
+
+[[lean_lib]]
+name = "Verification"
