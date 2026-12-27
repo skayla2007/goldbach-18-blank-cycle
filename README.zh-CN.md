@@ -1,6 +1,6 @@
 # 18 态二符号全空带哥德巴赫搜索机
 
-[English](README.md) · [机器可读转移表](machine.json) · [Lean 主证明](GoldbachBounce.lean) · [等价定理与最小反例](Verification.lean) · [独立模拟器](simulate.py)
+[English](README.md) · [机器可读转移表](machine.json) · [Lean 主证明](GoldbachBounce.lean) · [等价定理与最小反例](Verification.lean) · [独立模拟器](simulate.py) · [步数与访问范围](goldbach_clock.md)
 
 **从全空带出发，出现两次完全相同的配置，当且仅当强哥德巴赫猜想存在反例。** 若有反例，机器最终会在相邻两格间来回移动。在约定的循环入口，读头右侧连续的 1 有多少个，最小的偶数反例就是多少。
 
@@ -28,6 +28,14 @@
 [GoldbachMonitor.lean](GoldbachMonitor.lean) 在 `GoldbachBounce.IntegerTape.Monitor` 中证明了 `motion_iff` 和 `state_iff`。局部定理 `lrl_iff`、`mm_iff` 适用于任意纸带，分别识别两步循环中的 B 和 M。在单独的 $9+2$ 测试中，`LRL` 从时刻 2,012 开始，时刻 2,013 与 2,015 均为 M。
 
 空带启动的前 11 步已经出现全部四种两步方向串，前 161 步已出现除 `LRL` 外的七种三步方向串，其中 `RLR` 从时刻 158 开始。见 `short`、`ordinary`、`complete`。因此，若只以某个固定的连续方向串是否出现作为判据，长度为一或二都无法单独识别失败信号。这个限制仅适用于本表及这种观察方式。运行 `python -B -m unittest -v test_monitor` 可核对[上述例子](test_monitor.py)。
+
+## 访问范围与精确步数
+
+对任意偶数 $n\ge4$，读头曾到达坐标 **$n+4$**，当且仅当从 4 到 $n$ 的每个偶数均有素数分拆。只观察 $n+5$ 也能得到同样的结论。整条轨迹上访问过的整数坐标恰为 $[-2,N+3]$，当且仅当 $N$ 是最小偶数反例。见 [`threshold_even` 与 `range_iff`](RangeVerification.lean)。
+
+[时钟证明](GoldbachClock.lean) 给出相邻数对检查点间的精确转移数，[`first_two`](GoldbachFirst.lean) 给出两个新格的首次访问时间。检验 12 时，头在第 2,508、2,509 步首次到达坐标 16、17，随后第 2,560 步到达 $C(12,2)$。[`example12`](RangeVerification.lean) 在 Lean 中核对了这三个时刻。
+
+[两套独立的 Python 算法](goldbach_clock.md) 算得，开始检验 1,000,000 时共走了 **741,833,434,435,648,433,726,360 步**。此时已完成的偶数检验截至 999,998。Lean 证明一般公式，百万这一具体数值来自程序复算。
 
 ## 本地复核
 

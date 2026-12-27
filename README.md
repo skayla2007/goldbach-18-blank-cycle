@@ -1,6 +1,6 @@
 # An 18-state blank-tape Goldbach machine
 
-[中文说明](README.zh-CN.md) · [Transition table](machine.json) · [Lean proof](GoldbachBounce.lean) · [Main theorems](Verification.lean) · [Simulator](simulate.py)
+[中文说明](README.zh-CN.md) · [Transition table](machine.json) · [Lean proof](GoldbachBounce.lean) · [Main theorems](Verification.lean) · [Simulator](simulate.py) · [Clock and range](clock.md)
 
 **This run repeats a complete configuration if and only if the strong Goldbach conjecture has a counterexample.** If that happens, the head moves back and forth forever between two adjacent cells. At the cycle signal, the length of the block of ones to the right gives the **least** even counterexample.
 
@@ -28,6 +28,14 @@ Watch the head one step at a time. **Left, right, left** (`LRL`) occurs somewher
 [GoldbachMonitor.lean](GoldbachMonitor.lean) proves both criteria in `GoldbachBounce.IntegerTape.Monitor` (`motion_iff`, `state_iff`). The local statements `lrl_iff` and `mm_iff` apply on any tape. The two windows identify the B and M phases of the cycle respectively. In the isolated $9+2$ test, `LRL` starts at time 2,012. The states at 2,013 and 2,015 are both M.
 
 All four two-move words occur within the first 11 moves from blank. All seven three-move words other than `LRL` occur within the first 161, including `RLR` at time 158 (`short`, `ordinary`, `complete`). Thus a fixed, contiguous direction window of one or two moves cannot single out the failure signal by its occurrence alone. This restriction concerns this table and this type of observer. Run `python -B -m unittest -v test_monitor` to check [the examples](test_monitor.py).
+
+## The range of the head and exact transition counts
+
+For any even $n\ge4$, a visit to coordinate **$n+4$** certifies that every even number from 4 through $n$ has a prime pair. The converse holds, and $n+5$ alone works too. The set of coordinates ever visited equals $[-2,N+3]$ exactly when $N$ is the least even counterexample. See [`threshold_even` and `range_iff`](RangeVerification.lean).
+
+The [clock proof](GoldbachClock.lean) gives the number of transitions between scheduled checkpoints. [`first_two`](GoldbachFirst.lean) determines the first visits to the next two cells. For 12 the head first reaches coordinates 16 and 17 at times 2,508 and 2,509, before entering $C(12,2)$ at 2,560. [`example12`](RangeVerification.lean) verifies these three times in Lean.
+
+[Two independent Python calculations](clock.md) agree on **741,833,434,435,648,433,726,360 transitions** to start testing 1,000,000. This is a numerical cross-check of the formulas through the completed even sums up to 999,998. Lean proves the general formulas. The million case was computed separately.
 
 ## Reproduce
 

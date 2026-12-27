@@ -1,6 +1,6 @@
 name = "goldbach-18-blank-cycle"
 version = "1.0.0"
-defaultTargets = ["Verification", "GoldbachMonitor"]
+defaultTargets = ["GoldbachMonitor", "RangeVerification"]
 
 [leanOptions]
 warningAsError = true
@@ -13,3 +13,18 @@ name = "Verification"
 
 [[lean_lib]]
 name = "GoldbachMonitor"
+
+[[lean_lib]]
+name = "GoldbachClock"
+
+[[lean_lib]]
+name = "GoldbachSpace"
+
+[[lean_lib]]
+name = "GoldbachFrontier"
+
+[[lean_lib]]
+name = "GoldbachFirst"
+
+[[lean_lib]]
+name = "RangeVerification"
