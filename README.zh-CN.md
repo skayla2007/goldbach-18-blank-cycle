@@ -1,6 +1,6 @@
 # 18 态二符号全空带哥德巴赫搜索机
 
-[English](README.md) · [机器可读转移表](machine.json) · [Lean 主证明](GoldbachBounce.lean) · [等价定理与最小反例](Verification.lean) · [独立模拟器](simulate.py) · [步数与访问范围](goldbach_clock.md)
+[English](README.md) · [机器可读转移表](machine.json) · [Lean 主证明](GoldbachBounce.lean) · [等价定理与最小反例](Verification.lean) · [独立模拟器](simulate.py) · [步数与访问范围](goldbach_clock.md) · [定时读数](goldbach_readout.md)
 
 **从全空带出发，出现两次完全相同的配置，当且仅当强哥德巴赫猜想存在反例。** 若有反例，机器最终会在相邻两格间来回移动。在约定的循环入口，读头右侧连续的 1 有多少个，最小的偶数反例就是多少。
 
@@ -37,6 +37,14 @@
 
 [两套独立的 Python 算法](goldbach_clock.md) 算得，开始检验 1,000,000 时共走了 **741,833,434,435,648,433,726,360 步**。此时已完成的偶数检验截至 999,998。Lean 证明一般公式，百万这一具体数值来自程序复算。
 
+## 指定时刻只看一次配置
+
+在这条空带轨迹中，**曾出现 M 在绝对坐标 1，当且仅当存在反例**。外部观察器只需看状态和头位置，机器本身没有读取坐标的指令。
+
+给定偶数 $n\ge4$，若只想检验 **4 到 $n$ 之间的所有偶数（含两端）**，在第 $2\lfloor(n+3)^5/192\rfloor+1$ 步或任何更晚的奇数步检查一次。**状态为 M、头位于 1、格 $n+3$ 为 0** 三者同时成立，当且仅当这段区间中有反例。多看的一位可排除大于 $n$ 的反例。例如取 $n=12$，第 7,911 步格 15 为 0，但状态是 L，头在坐标 3，故区间内均有分拆。
+
+详见[推导与示例](goldbach_readout.md)、[步数界](GoldbachBounds.lean)和[读数证明](GoldbachReadout.lean)中的 `alarm_iff`、`one_bit`、`through`。不同区间有各自的采样时刻，猜想本身仍未解决。
+
 ## 本地复核
 
 安装 [Elan](https://github.com/leanprover/elan) 和 Python 3.10 或更高版本后，在仓库根目录分别运行。Lean 与 Python 各自只依赖标准库，可独立复核。
@@ -46,6 +54,7 @@ lake build
 python -B -m unittest -v
 python -B simulate.py 14 --limit 2560
 python -B simulate.py --pair 9 2 --limit 2012
+python -B goldbach_readout.py 12
 python -B prefix.py
 ```
 

@@ -13,6 +13,8 @@ def width (x : Config) := x.left.length + x.right.length
 theorem update (x y : Config) (e : step x = some y) :
     width y = max (width x) (x.left.length+1) := by
   unfold step at e
+  split at e
+  · contradiction
   cases h : IntegerTape.rule x.state (x.right.headD false) with
   | none => rw [h] at e; contradiction
   | some a =>

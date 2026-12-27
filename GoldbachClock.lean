@@ -7,9 +7,11 @@ namespace GoldbachBounce.Clock
 open State
 /- The auxiliary run refuses to step off the left end of the stored
    list. Its successful runs also run on the original two-way tape.
+   It also excludes M at coordinate 1, a position used only by the failure cycle.
    We fix the physical origin two cells to the right of this end. -/
 namespace Guarded
 def step (c : Config) : Option Config :=
+  if c.state = M ∧ c.left.length < 4 then none else
   (IntegerTape.rule c.state (c.right.headD false)).bind fun a =>
     match a.move with
     | .right => some (IntegerTape.shift c a)
@@ -49,6 +51,8 @@ theorem simulate (x y : Config) (n : Nat) (e : run x n = some y) :
     rfl
   | succ n ih =>
     rw [run,step] at e
+    split at e
+    · contradiction
     rw [IntegerTape.track]
     cases h : IntegerTape.rule x.state (x.right.headD false) with
     | none => rw [h] at e; contradiction
@@ -114,33 +118,50 @@ theorem firstTrial (e : Nat) (l r : Tape) : At (e+3) (entry (e+2) l r) (trial e 
   rw [zeroEnd] at h
   exact chain (m:=3) (by rfl) h (by omega)
 
-theorem startPass (e t : Nat) (l r : Tape) :
+theorem m_allowed (l r : Tape) (h : 4 ≤ l.length) :
+    step ⟨M,l,r⟩ = some (IntegerTape.shift ⟨M,l,r⟩
+      (if r.headD false then ⟨true,.right,B⟩ else ⟨false,.left,G⟩)) := by
+  unfold step
+  rw [ite_eq_right (by change ¬(M=M ∧ l.length < 4); omega)]
+  cases l with
+  | nil => simp at h
+  | cons w l =>
+    cases r with
+    | nil => rfl
+    | cons a r => cases a <;> rfl
+
+theorem startPass (e t : Nat) (l r : Tape) (hl : 1 ≤ l.length) :
     At (e+4) (trial e t l r) (pass 0 e 1 t l r) := by
   have h := sweepL (s:=G) (a:=false) (b:=true) (fun l _ h => by cases l <;> first | contradiction | rfl)
     e (ones (t+2) (false::l)) (false::false::r)
-  exact chain (m:=2) (by cases e <;> rfl) (chain h (n:=2) (by cases t <;> rfl) rfl) (by omega)
+  exact chain (m:=2) (by
+    change run ⟨M,zeros e (ones (t+2) (false::l)),false::false::r⟩ 1 = _
+    rw [run,m_allowed _ _ (by simp [zeros,ones]; omega)]
+    rfl) (chain h (n:=2) (by cases t <;> rfl) rfl) (by omega)
 
-theorem backToI (a b s t : Nat) (l r : Tape) :
+theorem backToI (a b s t : Nat) (l r : Tape) (hl : 1 ≤ l.length) :
     At (b+s+3) ⟨M,zeros b (true :: zeros s (ones (t+1) (false::l))),
           false :: ones a (false::r)⟩ (pass a b (s+1) t l r) := by
   have g := sweepL (s:=G) (a:=false) (b:=true) (fun l _ h => by cases l <;> first | contradiction | rfl)
     b (true::zeros s (ones (t+1) (false::l))) (false::ones a (false::r))
   have h := sweepL (s:=H) (a:=false) (b:=true) (fun l _ h => by cases l <;> first | contradiction | rfl)
     s (ones (t+1) (false::l)) (false::ones b (false::ones a (false::r)))
-  exact chain (m:=1) (by cases b <;> rfl) (chain g (chain (m:=1) (by cases s <;> rfl)
+  exact chain (m:=1) (by
+    rw [run,m_allowed _ _ (by simp [zeros,ones]; omega)]
+    rfl) (chain g (chain (m:=1) (by cases s <;> rfl)
     (chain h (n:=1) (by cases t <;> rfl) rfl) rfl) rfl) (by omega)
 
-theorem shiftMark (a b s t : Nat) (l r : Tape) :
+theorem shiftMark (a b s t : Nat) (l r : Tape) (hl : 1 ≤ l.length) :
     At (2*s+2*b+7) (pass a (b+1) s (t+1) l r) (pass (a+1) b (s+1) t l r) := by
   have u := sweepR (s:=L) (a:=true) (b:=false) (fun _ _ => rfl)
     s (ones (t+1) (false::l)) (false::ones (b+1) (false::ones a (false::r)))
   have v := sweepR (s:=F) (a:=true) (b:=false) (fun _ _ => rfl)
     (b+1) (true::zeros s (ones (t+1) (false::l))) (false::ones a (false::r))
-  refine via (m:=s+b+4) ?_ (backToI (a+1) b s t l r) (by omega)
+  refine via (m:=s+b+4) ?_ (backToI (a+1) b s t l r hl) (by omega)
   exact chain (m:=1) (by rfl) (chain u (chain (m:=1) (by rfl)
     (chain v (n:=1) (by rfl) rfl) rfl) rfl) (by omega)
 
-theorem wrapMark (a s t : Nat) (l r : Tape) :
+theorem wrapMark (a s t : Nat) (l r : Tape) (hl : 1 ≤ l.length) (hs : 1 ≤ s) :
     At (2*s+2*a+9) (pass a 0 s (t+1) l r) (pass 0 a (s+1) t l r) := by
   have u := sweepR (s:=L) (a:=true) (b:=false) (fun _ _ => rfl)
     s (ones (t+1) (false::l)) (false::false::ones a (false::r))
@@ -148,8 +169,11 @@ theorem wrapMark (a s t : Nat) (l r : Tape) :
     a (false::true::zeros s (ones (t+1) (false::l))) (false::r)
   change run _ a = some ⟨B,zeros a (false::true::zeros s (ones (t+1) (false::l))),_⟩ at v
   rw [zeroEnd] at v
-  refine via (m:=s+a+6) ?_ (backToI 0 a s t l r) (by omega)
-  exact chain (m:=1) (by rfl) (chain u (chain (m:=4) (by rfl)
+  refine via (m:=s+a+6) ?_ (backToI 0 a s t l r hl) (by omega)
+  exact chain (m:=1) (by rfl) (chain u (chain (m:=4) (by
+    change run ⟨M,zeros s (ones (t+1) (false::l)),true::true::ones a (false::r)⟩ 2 = _
+    rw [run,m_allowed _ _ (by simp [zeros,ones]; omega)]
+    rfl)
     (chain v (n:=1) (by rfl) rfl) rfl) rfl) (by omega)
 
 theorem exitPass (a s : Nat) (l r : Tape) :
@@ -244,7 +268,7 @@ theorem wrap (e i : Nat) (edge : i%(e+1) = e) :
 
 namespace Guarded
 
-theorem manyPass (e i t : Nat) (l r : Tape) :
+theorem manyPass (e i t : Nat) (l r : Tape) (hl : 1 ≤ l.length) :
     At (marks e i) (pass 0 e 1 (t+i) l r)
       (pass (i%(e+1)) (e-i%(e+1)) (i+1) t l r) := by
   induction i generalizing t with
@@ -256,19 +280,19 @@ theorem manyPass (e i t : Nat) (l r : Tape) :
     · have h := ih (t+1)
       rw [edge,Nat.sub_self] at h
       rw [wrap _ _ edge,← Nat.mod_add_mod i (e+1) 1,edge,Nat.mod_self,Nat.sub_zero]
-      exact via h (wrapMark _ _ _ _ _) rfl
+      exact via h (wrapMark _ _ _ _ _ hl (by omega)) rfl
     have h := ih (t+1)
     rw [show e-i%(e+1) = e-(i%(e+1)+1)+1 by omega] at h
     rw [regular _ _ edge,← Nat.mod_add_mod i (e+1) 1,
         Nat.mod_eq_of_lt (show i%(e+1)+1 < e+1 by omega)]
-    exact via h (shiftMark _ _ _ _ _ _) rfl
+    exact via h (shiftMark _ _ _ _ _ _ hl) rfl
 
-theorem finishPass (e t : Nat) (l r : Tape) :
+theorem finishPass (e t : Nat) (l r : Tape) (hl : 1 ≤ l.length) :
     At (e+4+marks e t) (trial e t l r)
       (pass (t%(e+1)) (e-t%(e+1)) (t+1) 0 l r) := by
-  have h := manyPass e t 0 l r
+  have h := manyPass e t 0 l r hl
   rw [Nat.zero_add] at h
-  exact via (startPass e t l r) h rfl
+  exact via (startPass e t l r hl) h rfl
 
 end Guarded
 
@@ -299,7 +323,7 @@ namespace Guarded
 -- Assume we know the largest proper divisor a+1.  The machine
 -- still has to check all larger remaining candidates.
 theorem trials (a m t n : Nat) (sz : a+m+t+2 = n)
-    (yes : a+1 ∣ n) (no : ∀ k, a+1 < k → k < n → ¬ k ∣ n) (l r : Tape) :
+    (yes : a+1 ∣ n) (no : ∀ k, a+1 < k → k < n → ¬ k ∣ n) (l r : Tape) (hl : 1 ≤ l.length) :
     ∃ steps, steps+a = series n (a+1) (m+1) ∧
       At steps (trial (a+m) t l r)
         ⟨D,ones (n+1-a) (false::l),ones a (false::r)⟩ := by
@@ -307,7 +331,7 @@ theorem trials (a m t n : Nat) (sz : a+m+t+2 = n)
   | zero =>
     change a+t+2 = n at sz
     have edge := (divides a t).mp (by rw [sz]; exact yes)
-    have f := finishPass a t l r
+    have f := finishPass a t l r hl
     rw [edge,Nat.sub_self] at f
     have x := exitPass a (t+1) l r
     rw [show t+1+2 = n+1-a by omega] at x
@@ -322,7 +346,7 @@ theorem trials (a m t n : Nat) (sz : a+m+t+2 = n)
       exact no (e+1+1) (by unfold e; omega) (by omega)
         (by rw [← size, divides]; exact b)
     have rem := Nat.mod_lt t (show 0 < e+1+1 by omega)
-    have f := finishPass (e+1) t l r
+    have f := finishPass (e+1) t l r hl
     rw [show e+1-t%(e+1+1) = (e-t%(e+1+1))+1 by omega] at f
     have g := nextTrial (t%(e+1+1)) (e-t%(e+1+1)) (t+1) l r
     rw [show t%(e+1+1)+(e-t%(e+1+1)) = e by omega] at g
@@ -352,13 +376,13 @@ def cost (n d : Nat) := n+2-d + series n d (n-d)
 
 namespace Guarded
 
-theorem check (n d : Nat) (w : Greatest n d) (l r : Tape) :
+theorem check (n d : Nat) (w : Greatest n d) (l r : Tape) (hl : 1 ≤ l.length) :
     At (cost n d) (entry n l r)
       ⟨D,ones (n+2-d) (false::l),ones (d-1) (false::r)⟩ := by
   obtain ⟨lo,hi,dv,no⟩ := w
   obtain ⟨a,rfl⟩ : ∃ a,d=a+1 := ⟨d-1,by omega⟩
   obtain ⟨m,rfl⟩ : ∃ m,n=a+m+2 := ⟨n-a-2,by omega⟩
-  obtain ⟨s,h,g⟩ := trials a m 0 (a+m+2) rfl dv no l r
+  obtain ⟨s,h,g⟩ := trials a m 0 (a+m+2) rfl dv no l r hl
   rw [Nat.add_sub_cancel,show a+m+2+2-(a+1) = a+m+2+1-a by omega]
   refine via (firstTrial (a+m) l r) g ?_
   unfold cost
@@ -419,14 +443,14 @@ theorem pairTime (p q d e : Nat) (a : Greatest p d) (b : Greatest q e) :
     have g := advance (p-1) q
     rw [show p-1+1=p by omega,show 2*(p-1)+8 = 2*p+6 by omega] at g
     exact g
-  have path := check p d a [false] (ones (q+1) [false])
+  have path := check p d a [false] (ones (q+1) [false]) (by decide)
   unfold ticks target
   by_cases hd : d=1
   · subst d
     rw [show p+2-1=p+1 by omega] at path
     have pass : At (cost p 1 + 1) (pair p q)
         (entry q (ones (p+1) [false,false]) []) := via path (n:=1) (by rfl) rfl
-    have r := check q e b (ones (p+1) [false,false]) []
+    have r := check q e b (ones (p+1) [false,false]) [] (by simp [ones])
     by_cases he : e=1
     · subst e
       rw [show q+2-1=q+1 by omega] at r
@@ -451,10 +475,10 @@ end Guarded
 -- Versions usable directly with the original machine.
 abbrev At (t : Nat) (x y : Config) := run x t = some y
 
-theorem check (n d : Nat) (w : Greatest n d) (l r : Tape) :
+theorem check (n d : Nat) (w : Greatest n d) (l r : Tape) (hl : 1 ≤ l.length) :
     At (cost n d) (entry n l r)
       ⟨D,ones (n+2-d) (false::l),ones (d-1) (false::r)⟩ :=
-  Guarded.ordinary (Guarded.check n d w l r)
+  Guarded.ordinary (Guarded.check n d w l r hl)
 
 theorem pairTime (p q d e : Nat) (a : Greatest p d) (b : Greatest q e) :
     At (ticks p q d e) (pair p q) (target p q d e) :=

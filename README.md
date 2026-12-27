@@ -1,6 +1,6 @@
 # An 18-state blank-tape Goldbach machine
 
-[中文说明](README.zh-CN.md) · [Transition table](machine.json) · [Lean proof](GoldbachBounce.lean) · [Main theorems](Verification.lean) · [Simulator](simulate.py) · [Clock and range](clock.md)
+[中文说明](README.zh-CN.md) · [Transition table](machine.json) · [Lean proof](GoldbachBounce.lean) · [Main theorems](Verification.lean) · [Simulator](simulate.py) · [Clock and range](clock.md) · [Timed readout](readout.md)
 
 **This run repeats a complete configuration if and only if the strong Goldbach conjecture has a counterexample.** If that happens, the head moves back and forth forever between two adjacent cells. At the cycle signal, the length of the block of ones to the right gives the **least** even counterexample.
 
@@ -21,7 +21,7 @@ Let $X_t$ consist of the control state, the absolute integer head coordinate and
 
 `neverHalts` is unconditional. `signal_reads_least` shows that **every** occurrence of the signal in the blank run has a right block of the specified form. These equivalences leave the truth of $G$ undecided. No state minimality is claimed.
 
-## Two ways to detect the cycle without reading the tape
+## Detecting the cycle without reading the tape
 
 Watch the head one step at a time. **Left, right, left** (`LRL`) occurs somewhere on the blank run if and only if a counterexample exists. Equivalently, it suffices to see **M at times $t$ and $t+2$** for some $t$. The second test checks both possible starting parities. These are external observations of the same machine.
 
@@ -37,6 +37,14 @@ The [clock proof](GoldbachClock.lean) gives the number of transitions between sc
 
 [Two independent Python calculations](clock.md) agree on **741,833,434,435,648,433,726,360 transitions** to start testing 1,000,000. This is a numerical cross-check of the formulas through the completed even sums up to 999,998. Lean proves the general formulas. The million case was computed separately.
 
+## One observation at a fixed time
+
+**The blank run reaches state M at absolute coordinate 1 at some time if and only if a counterexample exists.** The observer needs just the state and position. The machine has no instruction for inspecting coordinates.
+
+To check **only the even sums from 4 through an even $n\ge4$**, sample once after $2\lfloor(n+3)^5/192\rfloor+1$ transitions or at any later odd time. A counterexample in that interval exists exactly when **the state is M, the head is at 1 and cell $n+3$ is 0**. The extra bit excludes failures above $n$. At $n=12$ the sample is at time 7,911. Cell 15 is 0, but the state is L at coordinate 3, so the interval passes.
+
+See [the derivation and examples](readout.md), [time bounds](GoldbachBounds.lean) and [the Lean theorems](GoldbachReadout.lean) `alarm_iff`, `one_bit` and `through`. Each interval has its own finite sampling time. The full conjecture remains open.
+
 ## Reproduce
 
 With [Elan](https://github.com/leanprover/elan) and Python 3.10 or newer, run the following from the repository root. The Lean and Python checks are independent. Each uses only its standard library.
@@ -46,6 +54,7 @@ lake build
 python -B -m unittest -v
 python -B simulate.py 14 --limit 2560
 python -B simulate.py --pair 9 2 --limit 2012
+python -B goldbach_readout.py 12
 python -B prefix.py
 ```
 

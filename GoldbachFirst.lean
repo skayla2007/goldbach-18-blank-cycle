@@ -25,8 +25,8 @@ theorem frontier_run (i p q : Nat)
   have fq := correct q hq.1
   rw [dp] at fp
   rw [dq] at fq
-  have f := Guarded.check p 1 fp [false] (ones (q+1) [false])
-  have g := Guarded.check q 1 fq (ones (p+1) [false,false]) []
+  have f := Guarded.check p 1 fp [false] (ones (q+1) [false]) (by decide)
+  have g := Guarded.check q 1 fq (ones (p+1) [false,false]) [] (by simp [ones])
   rw [show p+2-1=p+1 by omega] at f
   rw [show q+2-1=q+1 by omega] at g
   constructor
