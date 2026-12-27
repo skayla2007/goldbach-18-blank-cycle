@@ -1,6 +1,6 @@
 # An 18-state blank-tape Goldbach machine
 
-[中文说明](README.zh-CN.md) · [Transition table](machine.json) · [Lean proof](GoldbachBounce.lean) · [Main theorems](Verification.lean) · [Simulator](simulate.py) · [Clock and range](clock.md) · [Timed readout](readout.md) · [Time lower bound](density.md)
+[中文说明](README.zh-CN.md) · [Transition table](machine.json) · [Lean proof](GoldbachBounce.lean) · [Main theorems](Verification.lean) · [Simulator](simulate.py) · [Clock and range](clock.md) · [Timed readout](readout.md) · [Time lower bound](density.md) · [313 moves](redirect.md) · [19-state appendix](split.md)
 
 **This run repeats a complete configuration if and only if the strong Goldbach conjecture has a counterexample.** If that happens, the head moves back and forth forever between two adjacent cells. At the cycle signal, the length of the block of ones to the right gives the **least** even counterexample.
 
@@ -116,6 +116,16 @@ Write $C(p,q)$ for O on the first cell of $1^{p+1}0\,1^{q+1}$ surrounded by zero
 A separate [exhaustive Python search](prefix.py) allows arbitrary transition changes and arbitrary internal state assignments, subject only to reproducing a prefix of **written bits and head directions** from blank with at most 18 states. Reserving an undefined instruction on read 0 allows at most 161 matching steps. Reserving one on read 1 allows at most 276. The program supplies witnesses for both limits.
 
 The search groups time indices by state. Two grouped steps with the same read bit must agree on the write bit and direction, and their successors must share a state when both are constrained. Each branch merges a step with a compatible member of a pairwise incompatible set, or keeps it distinct from all of them. The tests cross-check the algorithm against direct enumeration on all two-state, five-step traces. **These two numerical bounds are computational results outside Lean.** They apply only to the specified prefixes. A machine with a different trajectory remains possible.
+
+### What the matching prefix determines
+
+Up to renaming, [the Python search](goldbach_redirect.py) finds exactly **seven** tables matching through move 277. All seven match through 312 and use all 36 instructions. Exactly **three** also match move 313. They are the original and the two tables redirecting either J0 or P0 to C.
+
+[Lean proves](GoldbachRedirect.lean) that those three have the same head position and entire tape at every time. The [cross-checks](ControlVerification.lean) distinguish their state sequences and replay a fourth table that first differs on move 313. The exhaustive counts come from Python. See [the classification and its scope](redirect.md).
+
+## Appendix · A separate 19-state halting control
+
+Redirect B0 to a new state S. Keep F0 targeting M, copy M0 into S0 and leave S1 undefined. The resulting **19-state** machine halts exactly when the original 18-state machine repeats a complete configuration. The [proof](GoldbachSplit.lean) and [reproduction guide](split.md) show the stopping time and how the final tape records the least counterexample. The original 18-state table remains total.
 
 ## Background
 

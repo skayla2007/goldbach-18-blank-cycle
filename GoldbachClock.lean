@@ -10,8 +10,18 @@ open State
    It also excludes M at coordinate 1, a position used only by the failure cycle.
    We fix the physical origin two cells to the right of this end. -/
 namespace Guarded
+-- A reset passes through J0, P0, P0, P1. A cut uses C0 followed by P1.
+-- Reject other contexts to certify which redirects preserve the trace.
+def offPattern (c : Config) : Bool :=
+  match c.state with
+  | J => !c.right.headD false && c.left.headD false
+  | C => !c.right.headD false && !c.left.headD false
+  | P => !c.right.headD false && (c.left.headD false != c.right.tail.headD false)
+  | _ => false
+
 def step (c : Config) : Option Config :=
   if c.state = M ∧ c.left.length < 4 then none else
+  if offPattern c then none else
   (IntegerTape.rule c.state (c.right.headD false)).bind fun a =>
     match a.move with
     | .right => some (IntegerTape.shift c a)
@@ -54,6 +64,8 @@ theorem simulate (x y : Config) (n : Nat) (e : run x n = some y) :
     split at e
     · contradiction
     rw [IntegerTape.track]
+    split at e
+    · contradiction
     cases h : IntegerTape.rule x.state (x.right.headD false) with
     | none => rw [h] at e; contradiction
     | some a =>

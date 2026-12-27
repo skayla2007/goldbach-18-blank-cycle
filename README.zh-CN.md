@@ -1,6 +1,6 @@
 # 18 态二符号全空带哥德巴赫搜索机
 
-[English](README.md) · [机器可读转移表](machine.json) · [Lean 主证明](GoldbachBounce.lean) · [等价定理与最小反例](Verification.lean) · [独立模拟器](simulate.py) · [步数与访问范围](goldbach_clock.md) · [定时读数](goldbach_readout.md) · [时间下界](goldbach_density.md)
+[English](README.md) · [机器可读转移表](machine.json) · [Lean 主证明](GoldbachBounce.lean) · [等价定理与最小反例](Verification.lean) · [独立模拟器](simulate.py) · [步数与访问范围](goldbach_clock.md) · [定时读数](goldbach_readout.md) · [时间下界](goldbach_density.md) · [313 步分类](goldbach_redirect.md) · [19 态附录](goldbach_split.md)
 
 **从全空带出发，出现两次完全相同的配置，当且仅当强哥德巴赫猜想存在反例。** 若有反例，机器最终会在相邻两格间来回移动。在约定的循环入口，读头右侧连续的 1 有多少个，最小的偶数反例就是多少。
 
@@ -116,6 +116,16 @@ Python 测试逐格比较 JSON、两段 Lean 定义和两份说明中的转移�
 另有 [Python 穷举](prefix.py)允许任意修改转移、重新分配内部状态，要求从空带开始逐步匹配原机的**写入符号与移动方向**。使用至多 18 个工作态，预留读 0 的停机格时最多匹配 161 步，预留读 1 的停机格时最多匹配 276 步。程序附有达到两个上限的样例。
 
 搜索将时刻按状态分组。同组且读相同符号的两步必须有相同的写位和方向，若两者后继都受约束，后继也必须同组。先找出一组两两冲突的代表，再把待定步骤并入某个兼容代表，或设为与所有代表不同。测试将所有两态五步轨迹与直接枚举转移表的结果比较。**这两个上限是程序穷举结果，尚未在 Lean 里重放。** 它们只限于指定前缀，仍允许采取不同轨迹的机器。
+
+### 匹配多长的前缀后，后续动作才会确定
+
+按状态首次出现的顺序重命名，[Python 穷举](goldbach_redirect.py)得到前 277 步匹配的表恰有 **7 张**。它们都能匹配到第 312 步，也都用到了全部 36 格。能继续匹配第 313 步的恰有 **3 张**，即原表、单改 J0 指向 C、单改 P0 指向 C。
+
+[Lean 证明](GoldbachRedirect.lean)这三张表在每个时刻的整带和头坐标都相同。[交叉核对](ControlVerification.lean)区分了三者的状态序列，并由内核重放了一张第 313 步首次分歧的表。完整枚举的计数来自 Python。详见[分类与适用范围](goldbach_redirect.md)。
+
+## 附录 · 单独的 19 态停机对照
+
+令 B0 进入新状态 S，保留 F0 进入 M，S0 复制 M0，S1 未定义。得到的 **19 态**机停机当且仅当原 18 态机重复完整配置。[Lean 证明](GoldbachSplit.lean)和[复核说明](goldbach_split.md)给出停机时间与终带上的最小反例。原 18 态表依然有全部 36 条指令。
 
 ## 相关工作
 

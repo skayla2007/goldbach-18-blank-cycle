@@ -1,6 +1,6 @@
 name = "goldbach-18-blank-cycle"
 version = "1.0.0"
-defaultTargets = ["GoldbachMonitor", "GoldbachReadout", "DensityVerification"]
+defaultTargets = ["GoldbachMonitor", "DensityVerification", "ControlVerification"]
 
 [leanOptions]
 warningAsError = true
@@ -43,3 +43,12 @@ name = "GoldbachDensity"
 
 [[lean_lib]]
 name = "DensityVerification"
+
+[[lean_lib]]
+name = "GoldbachRedirect"
+
+[[lean_lib]]
+name = "GoldbachSplit"
+
+[[lean_lib]]
+name = "ControlVerification"

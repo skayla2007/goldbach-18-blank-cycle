@@ -15,6 +15,8 @@ theorem update (x y : Config) (e : step x = some y) :
   unfold step at e
   split at e
   · contradiction
+  split at e
+  · contradiction
   cases h : IntegerTape.rule x.state (x.right.headD false) with
   | none => rw [h] at e; contradiction
   | some a =>
