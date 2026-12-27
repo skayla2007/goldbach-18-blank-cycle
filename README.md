@@ -88,9 +88,17 @@ The search groups time indices by state. Two grouped steps with the same read bi
 
 ## Background
 
+[STARDUSTLC666's earlier 18-state blank-tape construction][Motion] already establishes a Goldbach criterion based on repeated configurations. Its [`full_equivalence`][Motion-tape] proves that the strong Goldbach conjecture holds exactly when the state and the entire head-relative tape never repeat. The same file relates the checkpoint with left addend 1 to the first counterexample. [`direct_return`][Motion-trigger] gives the exact condition for equal configurations at times $i<j$. The difference $j-i$ must be even, and at some time before $i$ the machine must be in O with `110` starting at the head. Together these conditions suffice.
+
+The [earlier table][Motion-base] starts with `R0 → 1RE`, reaches $C(2,2)$ in 26 steps and cycles on F0 and M1. [This table](machine.json) starts with `R0 → 1LD`, reaches $C(2,2)$ in 30 steps and cycles on B0 and M1. Our definition of equality includes the absolute head coordinate. We claim neither priority for the cycle criterion nor minimality of 18 states.
+
 This construction follows the [18-state one-mark machine][Mark] and the related short-block trial division experiments. The earlier machine starts with a single 1 at coordinate −8 and halts exactly on failure. Here the empty tape and the cycle signal are built into a different table. The design draws on [Cryptids Core12][Core12], [STARDUSTLC666's F12 pair rules][F12] and [pacholigoooo's JQuick table][JQuick]. The proofs import none of these projects.
 
 [Mark]: https://github.com/skayla2007/goldbach-18-one-mark/tree/d213786442300445db2086620d0ac983001b5814
 [Core12]: https://github.com/google-deepmind/cryptids/blob/b4d84c3c5a9561a5b5eaac611262014a367e8446/Cryptids/Core12.lean
 [F12]: https://github.com/STARDUSTLC666/goldbach18-research-notes/blob/f7862897a0b2c1575cf938e3a9a3ff26889b6280/lean/F12PairRules18.lean
 [JQuick]: https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/9250#discussioncomment-20559332
+[Motion]: https://github.com/STARDUSTLC666/goldbach18-research-notes/blob/a8d425b24e618bda9eb53b696d0a5b8400cfa921/research/r32/motion/README.md
+[Motion-base]: https://github.com/STARDUSTLC666/goldbach18-research-notes/blob/a8d425b24e618bda9eb53b696d0a5b8400cfa921/research/r32/motion/Base.lean
+[Motion-tape]: https://github.com/STARDUSTLC666/goldbach18-research-notes/blob/a8d425b24e618bda9eb53b696d0a5b8400cfa921/research/r32/motion/Tape.lean
+[Motion-trigger]: https://github.com/STARDUSTLC666/goldbach18-research-notes/blob/a8d425b24e618bda9eb53b696d0a5b8400cfa921/research/r32/motion/DirectTrigger.lean

@@ -88,9 +88,17 @@ Python 测试逐格比较 JSON、两段 Lean 定义和两份说明中的转移�
 
 ## 相关工作
 
+[STARDUSTLC666 更早公开的 18 态空带构造][Motion]已经给出了用配置重复判断哥德巴赫反例的同类结果。其中 [`full_equivalence`][Motion-tape] 证明，强哥德巴赫猜想成立，当且仅当任意两个时刻的状态与头相对整带构成的配置均不相同。同一文件还把左数为 1 的检查点与最小反例联系起来。[`direct_return`][Motion-trigger] 给出了精确条件。两个时刻 $i<j$ 的配置相同，当且仅当 $j-i$ 为偶数，且在 $i$ 之前出现过 O 态、从头下开始向右三格为 `110` 的情形。
+
+[前一张表][Motion-base]从 `R0 → 1RE` 开始，26 步到达 $C(2,2)$，循环指令为 F0 和 M1。[本表](machine.json)从 `R0 → 1LD` 开始，30 步到达 $C(2,2)$，循环指令为 B0 和 M1。这里判断配置相同时还要求读头绝对坐标相同。本仓库不主张循环判据的首创性，也不主张 18 态最小。
+
 本机沿用[单标记 18 态机][Mark]与短右块实验的试除方法。上一版起始时在 −8 处放一个 1，能以停机报告反例。本版改变了转移表，换成全空带启动和两步循环信号。设计参考 [Cryptids Core12][Core12]、[STARDUSTLC666 的 F12 数对规则][F12] 及 [pacholigoooo 的 JQuick 表][JQuick]。本仓库的证明无需导入这些项目。
 
 [Mark]: https://github.com/skayla2007/goldbach-18-one-mark/tree/d213786442300445db2086620d0ac983001b5814
 [Core12]: https://github.com/google-deepmind/cryptids/blob/b4d84c3c5a9561a5b5eaac611262014a367e8446/Cryptids/Core12.lean
 [F12]: https://github.com/STARDUSTLC666/goldbach18-research-notes/blob/f7862897a0b2c1575cf938e3a9a3ff26889b6280/lean/F12PairRules18.lean
 [JQuick]: https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/9250#discussioncomment-20559332
+[Motion]: https://github.com/STARDUSTLC666/goldbach18-research-notes/blob/a8d425b24e618bda9eb53b696d0a5b8400cfa921/research/r32/motion/README.md
+[Motion-base]: https://github.com/STARDUSTLC666/goldbach18-research-notes/blob/a8d425b24e618bda9eb53b696d0a5b8400cfa921/research/r32/motion/Base.lean
+[Motion-tape]: https://github.com/STARDUSTLC666/goldbach18-research-notes/blob/a8d425b24e618bda9eb53b696d0a5b8400cfa921/research/r32/motion/Tape.lean
+[Motion-trigger]: https://github.com/STARDUSTLC666/goldbach18-research-notes/blob/a8d425b24e618bda9eb53b696d0a5b8400cfa921/research/r32/motion/DirectTrigger.lean
