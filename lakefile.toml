@@ -1,6 +1,6 @@
 name = "goldbach-18-blank-cycle"
 version = "1.0.0"
-defaultTargets = ["Verification"]
+defaultTargets = ["Verification", "GoldbachMonitor"]
 
 [leanOptions]
 warningAsError = true
@@ -10,3 +10,6 @@ name = "GoldbachBounce"
 
 [[lean_lib]]
 name = "Verification"
+
+[[lean_lib]]
+name = "GoldbachMonitor"

@@ -21,6 +21,14 @@
 
 `neverHalts` 无条件成立。`signal_reads_least` 还证明，在这条空带轨迹中每一次出现信号都能按上面的规则读出最小反例。上述结果没有判定猜想的真假，也没有证明状态数最小。
 
+## 不看纸带也能识别循环
+
+只观察读头的移动方向即可。空带轨迹中曾连续出现**左、右、左**（`LRL`），当且仅当存在反例。也可以只看控制状态，判断是否存在某个 $t$，使得**时刻 $t$ 和 $t+2$ 均为 M**。后一种方法需同时考虑奇偶两种起始时刻。两种观察都不改变机器的运行。
+
+[GoldbachMonitor.lean](GoldbachMonitor.lean) 在 `GoldbachBounce.IntegerTape.Monitor` 中证明了 `motion_iff` 和 `state_iff`。局部定理 `lrl_iff`、`mm_iff` 适用于任意纸带，分别识别两步循环中的 B 和 M。在单独的 $9+2$ 测试中，`LRL` 从时刻 2,012 开始，时刻 2,013 与 2,015 均为 M。
+
+空带启动的前 11 步已经出现全部四种两步方向串，前 161 步已出现除 `LRL` 外的七种三步方向串，其中 `RLR` 从时刻 158 开始。见 `short`、`ordinary`、`complete`。因此，若只以某个固定的连续方向串是否出现作为判据，长度为一或二都无法单独识别失败信号。这个限制仅适用于本表及这种观察方式。运行 `python -B -m unittest -v test_monitor` 可核对[上述例子](test_monitor.py)。
+
 ## 本地复核
 
 安装 [Elan](https://github.com/leanprover/elan) 和 Python 3.10 或更高版本后，在仓库根目录分别运行。Lean 与 Python 各自只依赖标准库，可独立复核。

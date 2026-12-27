@@ -21,6 +21,14 @@ Let $X_t$ consist of the control state, the absolute integer head coordinate and
 
 `neverHalts` is unconditional. `signal_reads_least` shows that **every** occurrence of the signal in the blank run has a right block of the specified form. These equivalences leave the truth of $G$ undecided. No state minimality is claimed.
 
+## Two ways to detect the cycle without reading the tape
+
+Watch the head one step at a time. **Left, right, left** (`LRL`) occurs somewhere on the blank run if and only if a counterexample exists. Equivalently, it suffices to see **M at times $t$ and $t+2$** for some $t$. The second test checks both possible starting parities. These are external observations of the same machine.
+
+[GoldbachMonitor.lean](GoldbachMonitor.lean) proves both criteria in `GoldbachBounce.IntegerTape.Monitor` (`motion_iff`, `state_iff`). The local statements `lrl_iff` and `mm_iff` apply on any tape. The two windows identify the B and M phases of the cycle respectively. In the isolated $9+2$ test, `LRL` starts at time 2,012. The states at 2,013 and 2,015 are both M.
+
+All four two-move words occur within the first 11 moves from blank. All seven three-move words other than `LRL` occur within the first 161, including `RLR` at time 158 (`short`, `ordinary`, `complete`). Thus a fixed, contiguous direction window of one or two moves cannot single out the failure signal by its occurrence alone. This restriction concerns this table and this type of observer. Run `python -B -m unittest -v test_monitor` to check [the examples](test_monitor.py).
+
 ## Reproduce
 
 With [Elan](https://github.com/leanprover/elan) and Python 3.10 or newer, run the following from the repository root. The Lean and Python checks are independent. Each uses only its standard library.
