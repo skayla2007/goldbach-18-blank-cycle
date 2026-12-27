@@ -1,6 +1,6 @@
 # 18 态二符号全空带哥德巴赫搜索机
 
-[English](README.md) · [机器可读转移表](machine.json) · [Lean 主证明](GoldbachBounce.lean) · [等价定理与最小反例](Verification.lean) · [独立模拟器](simulate.py) · [步数与访问范围](goldbach_clock.md) · [定时读数](goldbach_readout.md)
+[English](README.md) · [机器可读转移表](machine.json) · [Lean 主证明](GoldbachBounce.lean) · [等价定理与最小反例](Verification.lean) · [独立模拟器](simulate.py) · [步数与访问范围](goldbach_clock.md) · [定时读数](goldbach_readout.md) · [时间下界](goldbach_density.md)
 
 **从全空带出发，出现两次完全相同的配置，当且仅当强哥德巴赫猜想存在反例。** 若有反例，机器最终会在相邻两格间来回移动。在约定的循环入口，读头右侧连续的 1 有多少个，最小的偶数反例就是多少。
 
@@ -44,6 +44,12 @@
 给定偶数 $n\ge4$，若只想检验 **4 到 $n$ 之间的所有偶数（含两端）**，在第 $2\lfloor(n+3)^5/192\rfloor+1$ 步或任何更晚的奇数步检查一次。**状态为 M、头位于 1、格 $n+3$ 为 0** 三者同时成立，当且仅当这段区间中有反例。多看的一位可排除大于 $n$ 的反例。例如取 $n=12$，第 7,911 步格 15 为 0，但状态是 L，头在坐标 3，故区间内均有分拆。
 
 详见[推导与示例](goldbach_readout.md)、[步数界](GoldbachBounds.lean)和[读数证明](GoldbachReadout.lean)中的 `alarm_iff`、`one_bit`、`through`。不同区间有各自的采样时刻，猜想本身仍未解决。
+
+## 读头向外扩展有多快
+
+对每个固定的自然数 $c$，当偶数 $n$ 充分大时，**只要读头到达 $n+4$ 或 $n+5$，步数就严格大于 $cn^4$**。目标也可能永远无法到达。如果每个阶段都通过，首访时间有 $\Omega(n^4\log n\log\log n)$ 的下界和五次上界。无论猜想真假，时刻 $t$ 之前读头离原点的最远距离均为 $o(t^{1/4})$。
+
+这些界只约束本表的实际读头移动。[证明说明](goldbach_density.md)给出从[素数计数](GoldbachPrimeCount.lean)到[整数下界](GoldbachDensity.lean)的推导。[`first_window`](DensityVerification.lean) 将下界与采样截止时刻合在一起，说明通过至 $n$ 时首访时间所在的区间。
 
 ## 本地复核
 

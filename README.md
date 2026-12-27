@@ -1,6 +1,6 @@
 # An 18-state blank-tape Goldbach machine
 
-[中文说明](README.zh-CN.md) · [Transition table](machine.json) · [Lean proof](GoldbachBounce.lean) · [Main theorems](Verification.lean) · [Simulator](simulate.py) · [Clock and range](clock.md) · [Timed readout](readout.md)
+[中文说明](README.zh-CN.md) · [Transition table](machine.json) · [Lean proof](GoldbachBounce.lean) · [Main theorems](Verification.lean) · [Simulator](simulate.py) · [Clock and range](clock.md) · [Timed readout](readout.md) · [Time lower bound](density.md)
 
 **This run repeats a complete configuration if and only if the strong Goldbach conjecture has a counterexample.** If that happens, the head moves back and forth forever between two adjacent cells. At the cycle signal, the length of the block of ones to the right gives the **least** even counterexample.
 
@@ -44,6 +44,12 @@ The [clock proof](GoldbachClock.lean) gives the number of transitions between sc
 To check **only the even sums from 4 through an even $n\ge4$**, sample once after $2\lfloor(n+3)^5/192\rfloor+1$ transitions or at any later odd time. A counterexample in that interval exists exactly when **the state is M, the head is at 1 and cell $n+3$ is 0**. The extra bit excludes failures above $n$. At $n=12$ the sample is at time 7,911. Cell 15 is 0, but the state is L at coordinate 3, so the interval passes.
 
 See [the derivation and examples](readout.md), [time bounds](GoldbachBounds.lean) and [the Lean theorems](GoldbachReadout.lean) `alarm_iff`, `one_bit` and `through`. Each interval has its own finite sampling time. The full conjecture remains open.
+
+## How quickly can the head reach new cells?
+
+For every fixed natural number $c$ and all sufficiently large even $n$, **any visit to $n+4$ or $n+5$ takes more than $cn^4$ transitions**. A target can also be unreachable. If all stages pass, the first visit times have a lower bound of $\Omega(n^4\log n\log\log n)$ and a quintic upper bound. In either case the greatest distance from the origin reached before time $t$ is $o(t^{1/4})$.
+
+These bounds concern this table's physical head movements. The [proof guide](density.md) explains how [prime counts](GoldbachPrimeCount.lean) give [integer lower bounds](GoldbachDensity.lean). The theorem [`first_window`](DensityVerification.lean) combines them with the sampling deadline to bound the first visit from both sides when every even sum through $n$ passes.
 
 ## Reproduce
 

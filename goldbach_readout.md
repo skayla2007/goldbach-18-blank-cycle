@@ -1,6 +1,6 @@
 # 定时读取空带循环机
 
-[English](readout.md) · [机器](README.zh-CN.md) · [精确时间](goldbach_clock.md) · [步数界](GoldbachBounds.lean) · [读数证明](GoldbachReadout.lean) · [逐步模拟](goldbach_readout.py)
+[English](readout.md) · [机器](README.zh-CN.md) · [精确时间](goldbach_clock.md) · [步数界](GoldbachBounds.lean) · [读数证明](GoldbachReadout.lean) · [逐步模拟](goldbach_readout.py) · [时间下界](goldbach_density.md)
 
 纸带双向无限，初始全零，读头在坐标 0，起态 R。表是原来的 18 个工作态、二符号、36 条有效指令。以下都是外部观察量。机器本身不读取坐标或时刻，也没有停机动作。
 

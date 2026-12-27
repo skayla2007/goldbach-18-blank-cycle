@@ -1,6 +1,6 @@
 name = "goldbach-18-blank-cycle"
 version = "1.0.0"
-defaultTargets = ["GoldbachMonitor", "RangeVerification", "GoldbachReadout"]
+defaultTargets = ["GoldbachMonitor", "GoldbachReadout", "DensityVerification"]
 
 [leanOptions]
 warningAsError = true
@@ -34,3 +34,12 @@ name = "GoldbachBounds"
 
 [[lean_lib]]
 name = "GoldbachReadout"
+
+[[lean_lib]]
+name = "GoldbachPrimeCount"
+
+[[lean_lib]]
+name = "GoldbachDensity"
+
+[[lean_lib]]
+name = "DensityVerification"

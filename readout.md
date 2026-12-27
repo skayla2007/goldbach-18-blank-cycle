@@ -1,6 +1,6 @@
 # Testing a finite Goldbach interval at one instant
 
-[中文说明](goldbach_readout.md) · [Machine](README.md) · [Exact clock](clock.md) · [Time bounds](GoldbachBounds.lean) · [Readout proof](GoldbachReadout.lean) · [Simulator](goldbach_readout.py)
+[中文说明](goldbach_readout.md) · [Machine](README.md) · [Exact clock](clock.md) · [Time bounds](GoldbachBounds.lean) · [Readout proof](GoldbachReadout.lean) · [Simulator](goldbach_readout.py) · [Time lower bound](density.md)
 
 Start in R at coordinate 0 on an all-zero, two-way infinite tape. The same 18 states and 36 instructions run continuously. An external observer keeps track of time and absolute position. The machine itself has access only to its state and the symbol under its head.
 
