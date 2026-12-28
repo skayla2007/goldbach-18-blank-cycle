@@ -1,6 +1,6 @@
 name = "goldbach-18-blank-cycle"
 version = "1.0.0"
-defaultTargets = ["GoldbachMonitor", "DensityVerification", "ControlVerification"]
+defaultTargets = ["GoldbachMonitor", "DensityVerification", "ControlVerification", "SeventeenVerification"]
 
 [leanOptions]
 warningAsError = true
@@ -52,3 +52,12 @@ name = "GoldbachSplit"
 
 [[lean_lib]]
 name = "ControlVerification"
+
+[[lean_lib]]
+name = "GoldbachMerge"
+
+[[lean_lib]]
+name = "GoldbachSeventeen"
+
+[[lean_lib]]
+name = "SeventeenVerification"

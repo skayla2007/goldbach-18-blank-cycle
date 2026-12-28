@@ -1,6 +1,6 @@
 # An 18-state blank-tape Goldbach machine
 
-[中文说明](README.zh-CN.md) · [Transition table](machine.json) · [Lean proof](GoldbachBounce.lean) · [Main theorems](Verification.lean) · [Simulator](simulate.py) · [Clock and range](clock.md) · [Timed readout](readout.md) · [Time lower bound](density.md) · [313 moves](redirect.md) · [19-state appendix](split.md)
+[中文说明](README.zh-CN.md) · [Transition table](machine.json) · [Lean proof](GoldbachBounce.lean) · [Main theorems](Verification.lean) · [Simulator](simulate.py) · [Clock and range](clock.md) · [Timed readout](readout.md) · [Time lower bound](density.md) · [313 moves](redirect.md) · [17 states with one mark](seventeen.md) · [19-state appendix](split.md)
 
 **This run repeats a complete configuration if and only if the strong Goldbach conjecture has a counterexample.** If that happens, the head moves back and forth forever between two adjacent cells. At the cycle signal, the length of the block of ones to the right gives the **least** even counterexample.
 
@@ -122,6 +122,12 @@ The search groups time indices by state. Two grouped steps with the same read bi
 Up to renaming, [the Python search](goldbach_redirect.py) finds exactly **seven** tables matching through move 277. All seven match through 312 and use all 36 instructions. Exactly **three** also match move 313. They are the original and the two tables redirecting either J0 or P0 to C.
 
 [Lean proves](GoldbachRedirect.lean) that those three have the same head position and entire tape at every time. The [cross-checks](ControlVerification.lean) distinguish their state sequences and replay a fourth table that first differs on move 313. The exhaustive counts come from Python. See [the classification and its scope](redirect.md).
+
+## A 17-state derivative with one mark
+
+On the original blank run, [E reads 0 exactly once](GoldbachMerge.lean), at time 3. Since E1 and M1 agree, the search can share their state after startup. The [17-state derivative](seventeen.md) starts in **H at coordinate 0 with a single 1 at −7**. At time 430 it reaches the original machine's time-558 checkpoint shifted eight cells left. [Lean proves](GoldbachSeventeen.lean) that this marked run repeats a full configuration exactly when a counterexample exists. All 34 instructions are defined.
+
+The [readout proof](SeventeenVerification.lean) detects failure by B reading 0 at −6 and decodes the least failure from the block starting at −5. M at −7 would also occur during normal startup. On an all-zero tape, every possible start state of this particular 17-state table leads either to a cycle or to permanent leftward motion.
 
 ## Appendix · A separate 19-state halting control
 

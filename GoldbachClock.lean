@@ -14,6 +14,8 @@ namespace Guarded
 -- Reject other contexts to certify which redirects preserve the trace.
 def offPattern (c : Config) : Bool :=
   match c.state with
+  -- E0 is used exactly at the blank boot, before the first pair.
+  | E => !c.right.headD false && (c.left.length != 3 || !c.right.isEmpty)
   | J => !c.right.headD false && c.left.headD false
   | C => !c.right.headD false && !c.left.headD false
   | P => !c.right.headD false && (c.left.headD false != c.right.tail.headD false)

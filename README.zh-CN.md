@@ -1,6 +1,6 @@
 # 18 态二符号全空带哥德巴赫搜索机
 
-[English](README.md) · [机器可读转移表](machine.json) · [Lean 主证明](GoldbachBounce.lean) · [等价定理与最小反例](Verification.lean) · [独立模拟器](simulate.py) · [步数与访问范围](goldbach_clock.md) · [定时读数](goldbach_readout.md) · [时间下界](goldbach_density.md) · [313 步分类](goldbach_redirect.md) · [19 态附录](goldbach_split.md)
+[English](README.md) · [机器可读转移表](machine.json) · [Lean 主证明](GoldbachBounce.lean) · [等价定理与最小反例](Verification.lean) · [独立模拟器](simulate.py) · [步数与访问范围](goldbach_clock.md) · [定时读数](goldbach_readout.md) · [时间下界](goldbach_density.md) · [313 步分类](goldbach_redirect.md) · [17 态单标记](goldbach_seventeen.md) · [19 态附录](goldbach_split.md)
 
 **从全空带出发，出现两次完全相同的配置，当且仅当强哥德巴赫猜想存在反例。** 若有反例，机器最终会在相邻两格间来回移动。在约定的循环入口，读头右侧连续的 1 有多少个，最小的偶数反例就是多少。
 
@@ -122,6 +122,12 @@ Python 测试逐格比较 JSON、两段 Lean 定义和两份说明中的转移�
 按状态首次出现的顺序重命名，[Python 穷举](goldbach_redirect.py)得到前 277 步匹配的表恰有 **7 张**。它们都能匹配到第 312 步，也都用到了全部 36 格。能继续匹配第 313 步的恰有 **3 张**，即原表、单改 J0 指向 C、单改 P0 指向 C。
 
 [Lean 证明](GoldbachRedirect.lean)这三张表在每个时刻的整带和头坐标都相同。[交叉核对](ControlVerification.lean)区分了三者的状态序列，并由内核重放了一张第 313 步首次分歧的表。完整枚举的计数来自 Python。详见[分类与适用范围](goldbach_redirect.md)。
+
+## 17 态单标记派生机
+
+[原机在空带上只有时刻 3 出现 E0](GoldbachMerge.lean)，而 E1 和 M1 的动作相同，因而搜索阶段可以合并 E 和 M。[17 态派生机](goldbach_seventeen.md)从 **H 态、坐标 0 出发，只有 −7 处预置一个 1**。第 430 步达到原机第 558 步的检查点，整体左移 8 格。[Lean 证明](GoldbachSeventeen.lean)这条单标记轨迹重复完整配置当且仅当存在反例。全部 34 条指令都有定义，机器无条件不停机。
+
+[读数证明](SeventeenVerification.lean)表明，B 在 −6 读 0 可以识别反例，此时从 −5 开始连续的 1 的个数就是最小反例。M 在 −7 则在正常启动时就会出现。对这张 17 态表，若去掉预置标记，所有起态要么进入循环，要么最终持续左移。
 
 ## 附录 · 单独的 19 态停机对照
 

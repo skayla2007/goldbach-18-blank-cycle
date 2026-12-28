@@ -48,7 +48,7 @@ $$
 
 因而只要观察其中一格就够了。[已证的时间界](goldbach_readout.md)还给出了有限检验。若在截止时刻之前从未访问这格，就能断定区间中存在反例。`right_unbounded` 把访问每个非负坐标与强哥德巴赫猜想联系起来。[RangeVerification.lean](RangeVerification.lean) 中的 `threshold_even` 直接对偶数 $n$ 表述此结论。`range_iff` 证明了更精确的双向关系。对任意自然数 $N$，整次运行中读头曾到达的所有整数坐标恰为 $[-2,N+3]$，当且仅当 $N$ 是最小的偶数反例。这时最右坐标减 3 就给出最小反例。
 
-证明从 [GoldbachClock.lean](GoldbachClock.lean) 的 `anchored` 开始。每个按时钟递推得到的数对检查点都在坐标 0。辅助程序 `Guarded.run` 拒绝越过左端点 −2 的移动，并禁止 M 在坐标小于 2 时执行转移。它还检查 J0、C0、P0 的[相邻格条件](goldbach_redirect.md)。每个检查点的证明都给出一条成功的辅助运行，`Guarded.physical` 将它逐步映射到原本的双向无限纸带，机器没有额外边界规则。[GoldbachSpace.lean](GoldbachSpace.lean) 的 `footprint` 证明，在检查点 $C(p,q)$ 的时刻 $t$ 之前，即 $0\le u<t$，已访问的坐标恰为 $[-2,p+q+3]$。若检验 $N$ 失败，到达 $C(1,N-1)$ 后头先后到达 1、2，之后只在这两格之间往返，无法再扩大访问范围。
+证明从 [GoldbachClock.lean](GoldbachClock.lean) 的 `anchored` 开始。每个按时钟递推得到的数对检查点都在坐标 0。辅助程序 `Guarded.run` 拒绝越过左端点 −2 的移动，并禁止 M 在坐标小于 2 时执行转移。它还检查 J0、C0、P0 的[相邻格条件](goldbach_redirect.md)，并将 E0 限于[启动时的带形](GoldbachMerge.lean)。每个检查点的证明都给出一条成功的辅助运行，`Guarded.physical` 将它逐步映射到原本的双向无限纸带，机器没有额外边界规则。[GoldbachSpace.lean](GoldbachSpace.lean) 的 `footprint` 证明，在检查点 $C(p,q)$ 的时刻 $t$ 之前，即 $0\le u<t$，已访问的坐标恰为 $[-2,p+q+3]$。若检验 $N$ 失败，到达 $C(1,N-1)$ 后头先后到达 1、2，之后只在这两格之间往返，无法再扩大访问范围。
 
 ### 两个新格的首次访问时间
 
